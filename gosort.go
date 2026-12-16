@@ -2,7 +2,10 @@
 // Resources used: <every AI tool, website and book you used; details in comments where you used them>
 
 package main
-import "math"
+import (
+	"math"
+	"sync"
+)
 
 // Fill in your details: plain ASCII, no spaces (for example "Anna", "Berzina", "221RDB123").
 const (
@@ -53,20 +56,60 @@ func SplitChunks(nums []int, k int) [][]int {
 
 // MergeTwo merges two sorted slices into one new sorted slice.        (grade 6)
 func MergeTwo(a, b []int) []int {
-	// TODO
-	return nil
+	merged := make([]int, 0, len(a)+len(b))
+
+	i := 0
+	j := 0
+
+	for i < len(a) && j < len(b) {
+		if a[i] <= b[j] {
+			merged = append(merged, a[i])
+			i++
+		} else {
+			merged = append(merged, b[j])
+			j++
+		}
+	}
+
+	for i < len(a) {
+		merged = append(merged, a[i])
+		i++
+	}
+
+	for j < len(b) {
+		merged = append(merged, b[j])
+		j++
+	}
+
+	return merged
 }
 
 // MergeAll merges any number of sorted chunks into one sorted slice.  (grade 7)
 func MergeAll(chunks [][]int) []int {
-	// TODO
-	return nil
+	var merged []int
+
+	for _, chunk := range chunks {
+		merged = MergeTwo(merged, chunk)
+	}
+
+	return merged
 }
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
 // and returns only after all of them have finished.                   (grade 8)
 func SortChunks(chunks [][]int, sortFn func([]int)) {
-	// TODO
+	var wg sync.WaitGroup
+
+	for _, chunk := range chunks {
+		wg.Add(1)
+
+		go func(c []int) {
+			defer wg.Done()
+			sortFn(c)
+		}(chunk)
+	}
+
+	wg.Wait()
 }
 
 // ConcurrentSort returns a new sorted slice with the numbers from nums,
